@@ -1983,12 +1983,25 @@ function VistaFinanzas() {
 }
 
 // ============ VISTA PRODUCCIÓN ============
+const ESPECIE_MAP_SECTOR = {
+  OROGRANDE: 'Clementina',
+  CLEMENULE: 'Clementina',
+  TANGO: 'Mandarina'
+};
 function AnalisisSector() {
   const [expandedZona, setExpandedZona] = useState({});
   const [expandedProd, setExpandedProd] = useState({});
+  const [fEsp, setFEsp] = useState('Todas');
   const [fVar, setFVar] = useState('Todos');
-  const variedades = ['Todos', ...Array.from(new Set(DATA.sector.map(r => r[2]))).sort()];
-  const filtered = useMemo(() => DATA.sector.filter(r => fVar === 'Todos' || r[2] === fVar), [fVar]);
+  const sectorCitrus = useMemo(() => DATA.sector.filter(r => ESPECIE_MAP_SECTOR[r[2]]), []);
+  const especies = ['Todas', 'Clementina', 'Mandarina'];
+  const bySpecie = useMemo(() => sectorCitrus.filter(r => fEsp === 'Todas' || ESPECIE_MAP_SECTOR[r[2]] === fEsp), [sectorCitrus, fEsp]);
+  const variedades = ['Todos', ...Array.from(new Set(bySpecie.map(r => r[2]))).sort()];
+  const setEspecie = esp => {
+    setFEsp(esp);
+    setFVar('Todos');
+  };
+  const filtered = useMemo(() => bySpecie.filter(r => fVar === 'Todos' || r[2] === fVar), [bySpecie, fVar]);
   const tree = useMemo(() => {
     const zonas = {};
     filtered.forEach(([zona, productor, variedad, cajas, cajasCerr, fob]) => {
@@ -2064,6 +2077,33 @@ function AnalisisSector() {
     title: "Análisis por sector · Zona → Productor → Variedad",
     span: 2
   }, React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      alignItems: 'center',
+      marginBottom: 10,
+      flexWrap: 'wrap'
+    }
+  }, React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: '#78909C',
+      fontWeight: 600
+    }
+  }, "ESPECIE"), especies.map(e => React.createElement("button", {
+    key: e,
+    onClick: () => setEspecie(e),
+    style: {
+      padding: '6px 12px',
+      borderRadius: 16,
+      border: 'none',
+      cursor: 'pointer',
+      fontSize: 12,
+      fontWeight: 600,
+      background: fEsp === e ? AZUL : '#ECEFF1',
+      color: fEsp === e ? '#fff' : '#546E7A'
+    }
+  }, e))), React.createElement("div", {
     style: {
       display: 'flex',
       gap: 8,
